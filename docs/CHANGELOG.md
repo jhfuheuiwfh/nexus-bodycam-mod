@@ -907,3 +907,41 @@ all fucked up… there's no scroll (bottom parts cut off!)".
   `pack.mcmeta`; no `fabric.mod.json`.
 
 ---
+### v1.5.2+1.20.1-forge — aim sync + Superb Warfare vehicle camera (2026-11-13)
+- **Fix (shots landing above the crosshair):** removed the constant
+  `chestCamPitch` (default **10°**). The rendered camera was rotated 10° below
+  the raw player view while projectiles are spawned from the **SERVER-side**
+  raw rotation (TACZ / Superb Warfare / vanilla arrows all read
+  `ServerPlayer.getViewVector()`), so every shot flew ~10° above where the
+  crosshair pointed — ≈3.5 blocks high at 20 blocks, i.e. "bullets landing
+  overhead". `ChestCam.applyPitch()` is now a no-op; the config field, its
+  clamp, the config-screen slider and its lang key are gone (stale
+  `bodycam.json` values are ignored on load). The chest-cam feel still comes
+  from `chestCamHeight`, FOV ×`fovWideMult`, roll and the mean-zero motion
+  shake (bob/breath/jitter), none of which desync aim.
+- **Fix (Superb Warfare first-person/turret view + PostFX blur):** new
+  `CameraState.cameraUpdated` flag — reset at `renderLevel` HEAD and set only
+  when our `Camera.setup` `@At("TAIL")` hook actually ran that frame. Superb
+  Warfare's own `mixins.CameraMixin` injects at `INVOKE Camera.setRotation`
+  (cancellable) and **cancels `Camera.setup`** for every `VehicleEntity`
+  seat/drone, which skipped our TAIL hook: the motion state froze while
+  `bodycam$applyRoll` (stale roll), `bodycam$wideFov` (×1.15 FOV) and
+  `bodycam$postFX` (`PostEffects.render()` at TAIL) kept drawing over the
+  vehicle's own view — the reported blur/roll/FOV glitch. Now, when the hook
+  did not run: roll and post-FX are skipped and
+  `EntityMixin.bodycam$alignedAim` returns the raw view vector instead of
+  stale angles (turret/movement rays stay vanilla). `bodycam$wideFov`
+  additionally gates on `player.getVehicle() != null` because `getFov` runs
+  **before** `Camera.setup` (offset 111 vs 449).
+- **Bodycam suspended while riding** (`getVehicle() != null`): the camera
+  belongs to the vehicle; on dismount the motion state resumes from a clean
+  frame flag.
+- **Aim fix is global**: the identical `chestCamPitch` removal was applied to
+  the Fabric module (`Nexus-bodycam-mod-fabric`, v1.5.1+1.20.1) — its releases
+  are cut separately.
+- **Verified**: `gradlew.bat build --no-daemon` → **BUILD SUCCESSFUL**;
+  `getFov`(111) < `Camera.setup`(449) < `setInverseViewRotationMatrix`(556)
+  order confirmed with `javap` on the FG6 mapped jar (roll gate valid, FOV
+  gate uses the vehicle check).
+
+---

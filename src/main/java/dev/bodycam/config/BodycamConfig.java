@@ -40,7 +40,12 @@ public class BodycamConfig {
 
     public boolean chestCamEnabled = true;
     public double chestCamHeight = -0.30;
-    public double chestCamPitch = 10.0;
+    // NOTE: there is intentionally NO chestCamPitch. The rendered camera must not
+    // be rotated away from the player's raw view direction: gun mods (TACZ,
+    // Superb Warfare, vanilla arrows) spawn projectiles from the raw rotation on
+    // the SERVER, so any constant camera pitch made every shot land above the
+    // crosshair (10 deg ~= 3.5 blocks high at 20 blocks). The chest-cam feel now
+    // comes from position, FOV, roll and the mean-zero motion shake only.
     public double fovWideMult = 1.15;
 
     public boolean taczLoweringEnabled = true;
@@ -305,7 +310,6 @@ public class BodycamConfig {
         gaitSprintWeight = clamp(gaitSprintWeight, 0.0, 1.0);
         gaitIrregularity = clamp(gaitIrregularity, 0.0, 0.4);
         chestCamHeight = clamp(chestCamHeight, -1.0, 0.0);
-        chestCamPitch = clamp(chestCamPitch, 0.0, 30.0);
         fovWideMult = clamp(fovWideMult, 1.0, 1.5);
         taczLoweringSpeed = clamp(taczLoweringSpeed, 0.5, 5.0);
         taczRunSwayIntensity = clamp(taczRunSwayIntensity, 0.0, 2.0);

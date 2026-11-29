@@ -93,5 +93,15 @@ public class CameraState {
     public float finalViewPitch = 0.0f;
     public double viewDelta = 0.0;
 
+    /**
+     * True only when our Camera.setup/ Camera.update hook actually ran for the
+     * frame being rendered. Mods that cancel the camera setup (Superb Warfare
+     * does it for every vehicle/turret seat) leave the motion state frozen, so
+     * everything downstream (roll, post-FX, aim alignment) must know whether the
+     * state it reads is fresh instead of silently reusing last-frame values.
+     * Reset at renderLevel/renderWorld HEAD, set by the camera hook.
+     */
+    public boolean cameraUpdated = false;
+
     private CameraState() {}
 }

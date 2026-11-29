@@ -36,7 +36,6 @@
   "bodycam.config.motionSicknessWarning": "⚠ EXTREME preset may cause motion sickness!",
   "bodycam.config.chestCamEnabled": "Chest Camera",
   "bodycam.config.chestCamHeight": "Chest Height",
-  "bodycam.config.chestCamPitch": "Chest Pitch",
   "bodycam.config.fovWideMult": "Wide FOV",
   "bodycam.config.taczLoweringEnabled": "Weapon Lowering",
   "bodycam.config.taczLoweringSpeed": "Lowering Speed",

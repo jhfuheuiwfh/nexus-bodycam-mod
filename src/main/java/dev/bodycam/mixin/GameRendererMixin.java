@@ -27,6 +27,12 @@ public class GameRendererMixin {
     private void bodycam$onRenderLevel(float partialTick, long startTime, PoseStack poseStack, CallbackInfo ci) {
         BodycamConfig config = BodycamConfig.loadCached();
         BodycamEffects.updateConfig(config);
+        // Fresh-frame flag for CameraState.cameraUpdated: our Camera.setup TAIL
+        // hook sets it true. Mods that cancel Camera.setup (Superb Warfare does
+        // it for every vehicle/drone seat) leave it false, and everything that
+        // consumes the motion state downstream must then fall back to vanilla
+        // behaviour instead of reusing last frame's values.
+        dev.bodycam.camera.CameraState.INSTANCE.cameraUpdated = false;
     }
 
     @Inject(method = "renderLevel", at = @At(value = "INVOKE",
@@ -34,6 +40,9 @@ public class GameRendererMixin {
             shift = At.Shift.AFTER))
     private void bodycam$applyRoll(float partialTick, long startTime, PoseStack poseStack, CallbackInfo ci) {
         if (!BodycamEffects.getConfig().enabled) return;
+        // No camera hook this frame (vehicle seat cancelled Camera.setup) -> the
+        // roll state is stale: skip, the vehicle view renders untransformed.
+        if (!dev.bodycam.camera.CameraState.INSTANCE.cameraUpdated) return;
         if (!BodycamEffects.hookRollLogado) {
             BodycamEffects.hookRollLogado = true;
             dev.bodycam.BodycamClient.LOGGER.info("[bodycam] hook de ROLL em renderLevel ATIVO");
@@ -53,6 +62,12 @@ public class GameRendererMixin {
 
     @Inject(method = "getFov", at = @At("RETURN"), cancellable = true)
     private void bodycam$wideFov(Camera camera, float partialTick, boolean changingFov, CallbackInfoReturnable<Double> cir) {
+        // Bodycam FOV suspended while riding a vehicle: Superb Warfare drives
+        // its own vehicle/turret view, the x1.15 chest wide-angle must not
+        // stack on it (getFov runs BEFORE Camera.setup, so gate on the vehicle
+        // itself, not on cameraUpdated).
+        net.minecraft.client.player.LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
+        if (player != null && player.getVehicle() != null) return;
         double mult = ChestCam.getFovMultiplier();
         if (mult != 1.0) {
             cir.setReturnValue(cir.getReturnValue() * mult);
@@ -64,6 +79,9 @@ public class GameRendererMixin {
         if (!PostEffects.isRegistered()) return;
         BodycamConfig cfg = BodycamEffects.getConfig();
         if (!cfg.enabled || !cfg.postFXEnabled) return;
+        // Camera hook skipped this frame (vehicle seat) -> motion state stale:
+        // no bodycam post-FX over the vehicle's own view (was the blur glitch).
+        if (!dev.bodycam.camera.CameraState.INSTANCE.cameraUpdated) return;
         if (dev.bodycam.compat.IrisCompat.isRenderingShadowPass()) return;
 
         PostEffects.render();

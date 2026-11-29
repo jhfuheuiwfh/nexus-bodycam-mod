@@ -5,6 +5,8 @@ import dev.bodycam.camera.CameraState;
 import dev.bodycam.camera.ChestCam;
 import dev.bodycam.config.BodycamConfig;
 import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
@@ -33,6 +35,17 @@ public abstract class CameraMixin {
             dev.bodycam.BodycamClient.LOGGER.info("[bodycam] hook Camera.setup ATIVO");
         }
         if (!BodycamEffects.getConfig().enabled) return;
+
+        // Bodycam suspended while riding: the camera belongs to the vehicle
+        // (Superb Warfare cancels Camera.setup for vehicle seats and drives the
+        // turret camera itself), so transforming it here would fight the
+        // vehicle's own camera and freeze our motion state mid-frame.
+        LocalPlayer riding = Minecraft.getInstance().player;
+        if (riding != null && riding.getVehicle() != null) {
+            state.cameraUpdated = false;
+            return;
+        }
+        state.cameraUpdated = true;
 
         dev.bodycam.core.RenderCoordinator.cameraUpdate(tickDelta);
 

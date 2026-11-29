@@ -21,9 +21,11 @@ public class ChestCam {
     }
 
     public static float applyPitch(float pitch) {
-        BodycamConfig cfg = BodycamEffects.getConfig();
-        if (!cfg.enabled || !cfg.chestCamEnabled) return pitch;
-        return pitch + (float) cfg.chestCamPitch;
+        // Intentionally a no-op — the camera must never be rotated away from the
+        // player's raw view direction (see BodycamConfig): gun mods spawn their
+        // projectiles from the raw rotation on the SERVER, so a constant camera
+        // pitch made every shot land above the crosshair.
+        return pitch;
     }
 
     public static double getFovMultiplier() {

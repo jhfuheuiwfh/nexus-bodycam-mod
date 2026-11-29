@@ -149,7 +149,7 @@ public class BodycamConfigScreen extends Screen {
 
         hdr("camera");
         tg("chestCamEnabled"); sl("fovWideMult", 1.0, 1.5);
-        sl("chestCamHeight", -1.0, 0.0); sl("chestCamPitch", 0.0, 30.0);
+        sl("chestCamHeight", -1.0, 0.0);
 
         hdr("postfx");
         full("postFXEnabled");
@@ -305,7 +305,6 @@ public class BodycamConfigScreen extends Screen {
             case "motionBlurStrength" -> config.motionBlurStrength;
             case "vignetteBlur" -> config.vignetteBlur;
             case "chestCamHeight" -> config.chestCamHeight;
-            case "chestCamPitch" -> config.chestCamPitch;
             case "fovWideMult" -> config.fovWideMult;
             case "taczLoweringSpeed" -> config.taczLoweringSpeed;
             case "taczRunSwayIntensity" -> config.taczRunSwayIntensity;
@@ -357,7 +356,6 @@ public class BodycamConfigScreen extends Screen {
             case "motionBlurStrength" -> config.motionBlurStrength = v;
             case "vignetteBlur" -> config.vignetteBlur = v;
             case "chestCamHeight" -> config.chestCamHeight = v;
-            case "chestCamPitch" -> config.chestCamPitch = v;
             case "fovWideMult" -> config.fovWideMult = v;
             case "taczLoweringSpeed" -> config.taczLoweringSpeed = v;
             case "taczRunSwayIntensity" -> config.taczRunSwayIntensity = v;
