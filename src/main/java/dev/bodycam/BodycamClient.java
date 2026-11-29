@@ -4,9 +4,14 @@ import dev.bodycam.config.BodycamConfig;
 import dev.bodycam.camera.BodycamEffects;
 import dev.bodycam.camera.PostEffects;
 import dev.bodycam.camera.WaterEffects;
+import dev.bodycam.hud.RecOverlay;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import net.minecraft.text.Text;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -14,6 +19,8 @@ public class BodycamClient implements ClientModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger("Bodycam");
     public static final String MOD_ID = "bodycam";
     private static int tickCounter = 0;
+    // v1.5 — unbound by default; rebind in Controls → NEXUS Bodycam
+    public static KeyBinding toggleRecKey;
 
     @Override
     public void onInitializeClient() {
@@ -21,6 +28,14 @@ public class BodycamClient implements ClientModInitializer {
         PostEffects.register();
         BodycamConfig config = BodycamConfig.load();
         BodycamEffects.updateConfig(config);
+
+        // v1.5 — REC device overlay + in-game toggle key (unbound by default)
+        RecOverlay.register();
+        toggleRecKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.bodycam.toggleRec",
+                InputUtil.Type.KEYSYM,
+                InputUtil.UNKNOWN_KEY.getCode(),
+                "key.categories.bodycam"));
 
         // Phase D — TACZ bridge only loads when the mod is present, so no
         // com.tacz/cn.sh1rocu symbol is ever resolved on a TACZ-less install
@@ -34,6 +49,17 @@ public class BodycamClient implements ClientModInitializer {
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            // v1.5 — keybind toggle with action-bar confirmation
+            while (toggleRecKey.wasPressed()) {
+                BodycamConfig cfg = BodycamConfig.load();
+                cfg.recOverlayEnabled = !cfg.recOverlayEnabled;
+                cfg.save();
+                if (client.player != null) {
+                    client.player.sendMessage(Text.translatable(
+                            cfg.recOverlayEnabled ? "bodycam.overlay.on" : "bodycam.overlay.off"), true);
+                }
+            }
+
             BodycamConfig currentConfig = BodycamConfig.loadCached();
             BodycamEffects.updateConfig(currentConfig);
             if (++tickCounter % 60 == 0) {

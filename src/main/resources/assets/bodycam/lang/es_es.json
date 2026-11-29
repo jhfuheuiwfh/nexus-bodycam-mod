@@ -36,7 +36,6 @@
   "bodycam.config.motionSicknessWarning": "⚠ ¡El preajuste EXTREMO puede marear!",
   "bodycam.config.chestCamEnabled": "Cámara en el pecho",
   "bodycam.config.chestCamHeight": "Altura del pecho",
-  "bodycam.config.chestCamPitch": "Inclinación del pecho",
   "bodycam.config.fovWideMult": "FOV amplio",
   "bodycam.config.taczLoweringEnabled": "Bajada de arma",
   "bodycam.config.taczLoweringSpeed": "Velocidad de bajada",

@@ -16,7 +16,7 @@ import java.util.function.Consumer;
 
 public class BodycamConfigScreen extends Screen {
     private static final int TOP_BAR = 44;
-    private static final int BOTTOM_BAR = 38;
+    private static final int BOTTOM_BAR = 54; // taller: preset description line below the preset bar
     private static final int ROW_H = 22;
     private static final int HDR_H = 16;
     private static final int GAP = 6;
@@ -24,6 +24,10 @@ public class BodycamConfigScreen extends Screen {
     private static final int I_SL = 1;
     private static final int I_TG = 2;
     private static final int I_WARN = 3;
+
+    private static final java.util.Set<String> KNOWN_PRESETS = java.util.Set.of(
+            "SUBTLE", "NORMAL", "INTENSE", "EXTREME",
+            "DOCUMENTARY", "HORROR", "TACTICAL", "RAW GOPRO");
 
     private int colW = 150;
     private int panelX = 4;
@@ -144,7 +148,7 @@ public class BodycamConfigScreen extends Screen {
 
         hdr("camera");
         tg("chestCamEnabled"); sl("fovWideMult", 1.0, 1.5);
-        sl("chestCamHeight", -1.0, 0.0); sl("chestCamPitch", 0.0, 30.0);
+        sl("chestCamHeight", -1.0, 0.0);
 
         hdr("postfx");
         full("postFXEnabled");
@@ -171,6 +175,11 @@ public class BodycamConfigScreen extends Screen {
         hdr("compat");
         full("syncWithShader");
         full("disableVanillaBobbing");
+
+        hdr("hud");
+        full("recOverlayEnabled");
+        tg("recOverlayTimestamp");     tg("recOverlayBattery");
+        full("recOverlayInfo");
 
         flushRow();
         Item w = new Item(I_WARN, "warn", 0, 0);
@@ -293,7 +302,6 @@ public class BodycamConfigScreen extends Screen {
             case "motionBlurStrength" -> config.motionBlurStrength;
             case "vignetteBlur" -> config.vignetteBlur;
             case "chestCamHeight" -> config.chestCamHeight;
-            case "chestCamPitch" -> config.chestCamPitch;
             case "fovWideMult" -> config.fovWideMult;
             case "taczLoweringSpeed" -> config.taczLoweringSpeed;
             case "taczRunSwayIntensity" -> config.taczRunSwayIntensity;
@@ -345,7 +353,6 @@ public class BodycamConfigScreen extends Screen {
             case "motionBlurStrength" -> config.motionBlurStrength = v;
             case "vignetteBlur" -> config.vignetteBlur = v;
             case "chestCamHeight" -> config.chestCamHeight = v;
-            case "chestCamPitch" -> config.chestCamPitch = v;
             case "fovWideMult" -> config.fovWideMult = v;
             case "taczLoweringSpeed" -> config.taczLoweringSpeed = v;
             case "taczRunSwayIntensity" -> config.taczRunSwayIntensity = v;
@@ -399,6 +406,10 @@ public class BodycamConfigScreen extends Screen {
             case "waterEnabled" -> config.waterEnabled;
             case "syncWithShader" -> config.syncWithShader;
             case "disableVanillaBobbing" -> config.disableVanillaBobbing;
+            case "recOverlayEnabled" -> config.recOverlayEnabled;
+            case "recOverlayTimestamp" -> config.recOverlayTimestamp;
+            case "recOverlayBattery" -> config.recOverlayBattery;
+            case "recOverlayInfo" -> config.recOverlayInfo;
             default -> false;
         };
     }
@@ -432,6 +443,10 @@ public class BodycamConfigScreen extends Screen {
             case "waterEnabled" -> config.waterEnabled = v;
             case "syncWithShader" -> config.syncWithShader = v;
             case "disableVanillaBobbing" -> config.disableVanillaBobbing = v;
+            case "recOverlayEnabled" -> config.recOverlayEnabled = v;
+            case "recOverlayTimestamp" -> config.recOverlayTimestamp = v;
+            case "recOverlayBattery" -> config.recOverlayBattery = v;
+            case "recOverlayInfo" -> config.recOverlayInfo = v;
         }
         config.save();  // AUTO SAVE (see setVal)
     }
@@ -490,6 +505,15 @@ public class BodycamConfigScreen extends Screen {
             int thumbY = trackTop + (int) ((trackBot - trackTop - thumbH) * (scroll / maxScroll));
             context.fill(panelX + panelW - 6, trackTop, panelX + panelW - 3, trackBot, 0x50000000);
             context.fill(panelX + panelW - 6, thumbY, panelX + panelW - 3, thumbY + thumbH, 0xC0FFFFFF);
+        }
+
+        // v1.5 — one-line description of the active preset (below the preset bar)
+        String p = config.preset == null ? "" : config.preset.trim().toUpperCase();
+        if (KNOWN_PRESETS.contains(p)) {
+            String key = p.toLowerCase().replace(' ', '_');
+            context.drawCenteredTextWithShadow(this.textRenderer,
+                Text.translatable("bodycam.config.preset.desc." + key),
+                this.width / 2, this.height - 13, 0xFFAA55);
         }
 
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 8, 0xFFFFFF);

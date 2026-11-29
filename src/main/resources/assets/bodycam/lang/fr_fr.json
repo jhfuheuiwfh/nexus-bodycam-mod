@@ -36,7 +36,6 @@
   "bodycam.config.motionSicknessWarning": "⚠ Le préréglage EXTREME peut provoquer des mal des transports !",
   "bodycam.config.chestCamEnabled": "Caméra sur le poitrine",
   "bodycam.config.chestCamHeight": "Hauteur de la poitrine",
-  "bodycam.config.chestCamPitch": "Inclinaison de la poitrine",
   "bodycam.config.fovWideMult": "FOV large",
   "bodycam.config.taczLoweringEnabled": "Inférieur de l'arme",
   "bodycam.config.taczLoweringSpeed": "Vitesse d'inférieur",
