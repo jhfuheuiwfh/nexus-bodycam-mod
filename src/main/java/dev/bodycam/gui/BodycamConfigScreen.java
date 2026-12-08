@@ -148,7 +148,7 @@ public class BodycamConfigScreen extends Screen {
 
         hdr("camera");
         tg("chestCamEnabled"); sl("fovWideMult", 1.0, 1.5);
-        sl("chestCamHeight", -1.0, 0.0);
+        sl("chestCamHeight", -1.0, 0.0); tg("breathSoundEnabled");
 
         hdr("postfx");
         full("postFXEnabled");
@@ -165,6 +165,16 @@ public class BodycamConfigScreen extends Screen {
         sl("dustStrength", 0.0, 1.5);          tg("criticalCamEnabled");
         sl("criticalStrength", 0.0, 2.0);      tg("motionBlurEnabled");
         sl("motionBlurStrength", 0.0, 1.5);        sl("vignetteBlur", 0.0, 1.0);
+
+        // ===== v2.0.0 new effects =====
+        hdr("motion_fx");
+        tg("chromaticAberrationEnabled");      sl("chromaticAberration", 0.0, 0.01);
+        tg("lensFlareEnabled");                sl("lensFlareStrength", 0.0, 2.0);
+        tg("filmGrainEnabled");                sl("grainStrength", 0.0, 0.15); sl("grainCellSize", 1.0, 5.0);
+        tg("animatedVignetteEnabled");         sl("vignetteBreathStrength", 0.0, 1.0);
+        tg("dynamicCrosshairEnabled");
+        tg("terrainBobEnabled");
+        tg("leanTurnEnabled");
 
         hdr("water");
         full("waterEnabled");
@@ -301,6 +311,14 @@ public class BodycamConfigScreen extends Screen {
             case "criticalStrength" -> config.criticalStrength;
             case "motionBlurStrength" -> config.motionBlurStrength;
             case "vignetteBlur" -> config.vignetteBlur;
+
+            // v2.0.0 new effects (double/float only - booleans use toggle widgets)
+            case "chromaticAberration" -> config.chromaticAberration;
+            case "lensFlareStrength" -> config.lensFlareStrength;
+            case "grainStrength" -> config.grainStrength;
+            case "grainCellSize" -> config.grainCellSize;
+            case "vignetteBreathStrength" -> config.vignetteBreathStrength;
+
             case "chestCamHeight" -> config.chestCamHeight;
             case "fovWideMult" -> config.fovWideMult;
             case "taczLoweringSpeed" -> config.taczLoweringSpeed;
@@ -308,10 +326,7 @@ public class BodycamConfigScreen extends Screen {
             case "taczRecoilKickStrength" -> config.taczRecoilKickStrength;
             case "fisheyeK1" -> config.fisheyeK1;
             case "fisheyeK2" -> config.fisheyeK2;
-            case "chromaticAberration" -> config.chromaticAberration;
             case "lensDirtIntensity" -> config.lensDirtIntensity;
-            case "grainStrength" -> config.grainStrength;
-            case "grainCellSize" -> config.grainCellSize;
             case "autoExposureStrength" -> config.autoExposureStrength;
             case "flashShockStrength" -> config.flashShockStrength;
             case "waveHeight" -> config.waveHeight;
@@ -352,6 +367,14 @@ public class BodycamConfigScreen extends Screen {
             case "criticalStrength" -> config.criticalStrength = v;
             case "motionBlurStrength" -> config.motionBlurStrength = v;
             case "vignetteBlur" -> config.vignetteBlur = v;
+
+            // v2.0.0 new effects (double/float only - booleans use toggle widgets)
+            case "chromaticAberration" -> config.chromaticAberration = v;
+            case "lensFlareStrength" -> config.lensFlareStrength = v;
+            case "grainStrength" -> config.grainStrength = v;
+            case "grainCellSize" -> config.grainCellSize = v;
+            case "vignetteBreathStrength" -> config.vignetteBreathStrength = v;
+
             case "chestCamHeight" -> config.chestCamHeight = v;
             case "fovWideMult" -> config.fovWideMult = v;
             case "taczLoweringSpeed" -> config.taczLoweringSpeed = v;
@@ -359,10 +382,7 @@ public class BodycamConfigScreen extends Screen {
             case "taczRecoilKickStrength" -> config.taczRecoilKickStrength = v;
             case "fisheyeK1" -> config.fisheyeK1 = v;
             case "fisheyeK2" -> config.fisheyeK2 = v;
-            case "chromaticAberration" -> config.chromaticAberration = v;
             case "lensDirtIntensity" -> config.lensDirtIntensity = v;
-            case "grainStrength" -> config.grainStrength = v;
-            case "grainCellSize" -> config.grainCellSize = v;
             case "autoExposureStrength" -> config.autoExposureStrength = v;
             case "flashShockStrength" -> config.flashShockStrength = v;
             case "waveHeight" -> config.waveHeight = v;
@@ -393,6 +413,7 @@ public class BodycamConfigScreen extends Screen {
             case "taczWallPullbackEnabled" -> config.taczWallPullbackEnabled;
             case "taczReloadNodEnabled" -> config.taczReloadNodEnabled;
             case "chestCamEnabled" -> config.chestCamEnabled;
+            case "breathSoundEnabled" -> config.breathSoundEnabled;
             case "postFXEnabled" -> config.postFXEnabled;
             case "autoExposureEnabled" -> config.autoExposureEnabled;
             case "flashShockEnabled" -> config.flashShockEnabled;
@@ -410,6 +431,14 @@ public class BodycamConfigScreen extends Screen {
             case "recOverlayTimestamp" -> config.recOverlayTimestamp;
             case "recOverlayBattery" -> config.recOverlayBattery;
             case "recOverlayInfo" -> config.recOverlayInfo;
+            // v2.0.0 new effect toggles
+            case "animatedVignetteEnabled" -> config.animatedVignetteEnabled;
+            case "chromaticAberrationEnabled" -> config.chromaticAberrationEnabled;
+            case "dynamicCrosshairEnabled" -> config.dynamicCrosshairEnabled;
+            case "filmGrainEnabled" -> config.filmGrainEnabled;
+            case "leanTurnEnabled" -> config.leanTurnEnabled;
+            case "lensFlareEnabled" -> config.lensFlareEnabled;
+            case "terrainBobEnabled" -> config.terrainBobEnabled;
             default -> false;
         };
     }
@@ -430,6 +459,7 @@ public class BodycamConfigScreen extends Screen {
             case "taczWallPullbackEnabled" -> config.taczWallPullbackEnabled = v;
             case "taczReloadNodEnabled" -> config.taczReloadNodEnabled = v;
             case "chestCamEnabled" -> config.chestCamEnabled = v;
+            case "breathSoundEnabled" -> config.breathSoundEnabled = v;
             case "postFXEnabled" -> config.postFXEnabled = v;
             case "autoExposureEnabled" -> config.autoExposureEnabled = v;
             case "flashShockEnabled" -> config.flashShockEnabled = v;
@@ -447,6 +477,14 @@ public class BodycamConfigScreen extends Screen {
             case "recOverlayTimestamp" -> config.recOverlayTimestamp = v;
             case "recOverlayBattery" -> config.recOverlayBattery = v;
             case "recOverlayInfo" -> config.recOverlayInfo = v;
+            // v2.0.0 new effect toggles
+            case "animatedVignetteEnabled" -> config.animatedVignetteEnabled = v;
+            case "chromaticAberrationEnabled" -> config.chromaticAberrationEnabled = v;
+            case "dynamicCrosshairEnabled" -> config.dynamicCrosshairEnabled = v;
+            case "filmGrainEnabled" -> config.filmGrainEnabled = v;
+            case "leanTurnEnabled" -> config.leanTurnEnabled = v;
+            case "lensFlareEnabled" -> config.lensFlareEnabled = v;
+            case "terrainBobEnabled" -> config.terrainBobEnabled = v;
         }
         config.save();  // AUTO SAVE (see setVal)
     }

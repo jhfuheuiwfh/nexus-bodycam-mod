@@ -93,5 +93,64 @@ public class CameraState {
     public float finalViewPitch = 0.0f;
     public double viewDelta = 0.0;
 
+    /**
+     * True only when our Camera.setup/ Camera.update hook actually ran for the
+     * frame being rendered. Mods that cancel the camera setup leave the motion
+     * state frozen, so everything downstream (roll, post-FX, aim alignment) must
+     * know whether the state it reads is fresh.
+     * Reset at renderWorld HEAD, set by the camera hook.
+     */
+    public boolean cameraUpdated = false;
+
+    // ===== v2.0.0 new effects state =====
+
+    // Advanced motion blur (per-frame velocity buffer)
+    public double motionBlurVelocity = 0.0;
+    public double motionBlurLastPosX = 0.0;
+    public double motionBlurLastPosY = 0.0;
+    public double motionBlurLastPosZ = 0.0;
+
+    // Chromatic aberration intensity (dynamic: sprint/damage increases)
+    public double chromaticAberrationIntensity = 0.0;
+    public double chromaticAberrationTarget = 0.0;
+
+    // Lens flares (sun/moon alignment)
+    public double lensFlareSunAlignment = 0.0;
+    public double lensFlareMoonAlignment = 0.0;
+    public double lensFlareIntensity = 0.0;
+
+    // Film grain (ISO-varying, linked to fovWideMult)
+    public double filmGrainTime = 0.0;
+    public double filmGrainSeed = 0.0;
+
+    // Animated vignette (breathing effect)
+    public double vignetteBreathPhase = 0.0;
+    public double vignetteBreathIntensity = 0.0;
+
+    // Damage indicator flash (screen edge)
+    public double damageFlashIntensity = 0.0;
+    public double damageFlashTimer = 0.0;
+
+    // Terrain-dependent head bob (sand/snow/mud)
+    public double terrainBobMultiplier = 1.0;
+    public String lastTerrainType = "default";
+
+    // Lean procedural in turns
+    public double leanTurnAmount = 0.0;
+    public double leanTurnTarget = 0.0;
+    public double leanTurnVelocity = 0.0;
+
+    // Mantle/vault camera shake
+    public double mantleShakeIntensity = 0.0;
+    public double mantleShakeTimer = 0.0;
+
+    // Parkour transition state
+    public double parkourTransitionProgress = 0.0;
+    public boolean isInParkourTransition = false;
+
+    // Crosshair dynamic state
+    public double crosshairSpread = 0.0;
+    public double crosshairTargetSpread = 0.0;
+
     private CameraState() {}
 }

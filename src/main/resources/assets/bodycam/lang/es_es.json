@@ -35,6 +35,7 @@
   "bodycam.config.cancel": "Cancelar",
   "bodycam.config.motionSicknessWarning": "⚠ ¡El preajuste EXTREMO puede marear!",
   "bodycam.config.chestCamEnabled": "Cámara en el pecho",
+  "bodycam.config.breathSoundEnabled": "Sonido de respiración",
   "bodycam.config.chestCamHeight": "Altura del pecho",
   "bodycam.config.fovWideMult": "FOV amplio",
   "bodycam.config.taczLoweringEnabled": "Bajada de arma",
@@ -120,5 +121,14 @@
   "bodycam.config.preset.desc.horror": "Sensor inestable, vidrio sucio, viñeta profunda",
   "bodycam.config.preset.desc.tactical": "Firme y legible — casi sin oscilación, mira nítida",
   "bodycam.config.preset.desc.raw_gopro": "Lente más amplia, grano fuerte — acción cruda",
-  "subtitles.bodycam.breath": "Respiración"
+  "subtitles.bodycam.breath": "Respiración",
+  "bodycam.config.chromaticAberrationEnabled": "Aberración cromática",
+  "bodycam.config.lensFlareEnabled": "Flares de lente",
+  "bodycam.config.lensFlareStrength": "Fuerza de los flares",
+  "bodycam.config.filmGrainEnabled": "Grano de película",
+  "bodycam.config.animatedVignetteEnabled": "Vignette animada",
+  "bodycam.config.vignetteBreathStrength": "Fuerza de respiración de la vignette",
+  "bodycam.config.dynamicCrosshairEnabled": "Mira dinámica",
+  "bodycam.config.terrainBobEnabled": "Balanceo por terreno",
+  "bodycam.config.leanTurnEnabled": "Inclinación en curvas"
 }

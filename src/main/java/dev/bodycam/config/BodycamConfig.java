@@ -48,6 +48,41 @@ public class BodycamConfig {
     // mean-zero motion shake only. Mirrors the Forge module (1.5.1).
     public double fovWideMult = 1.15;
 
+    // Bodycam breathing audio (the in/out.ogg cue played with each breath cycle).
+    // The breath camera motion itself is unaffected — this only gates the sound.
+    public boolean breathSoundEnabled = true;
+
+    // ===== v2.0.0 new effects =====
+    // Advanced motion blur (per-frame velocity smear)
+    public boolean motionBlurEnabled = true;
+    public double motionBlurStrength = 0.6;
+
+    // Chromatic aberration (dynamic: sprint/damage)
+    public boolean chromaticAberrationEnabled = true;
+    public double chromaticAberration = 0.003;
+
+    // Lens flares (sun/moon alignment)
+    public boolean lensFlareEnabled = true;
+    public double lensFlareStrength = 0.7;
+
+    // Film grain (ISO-varying, linked to fovWideMult)
+    public boolean filmGrainEnabled = true;
+    public double grainStrength = 0.05;
+    public double grainCellSize = 2.0;
+
+    // Animated vignette (breathing effect)
+    public boolean animatedVignetteEnabled = true;
+    public double vignetteBreathStrength = 0.15;
+
+    // Dynamic crosshair (spread by movement/sprint/damage/ADS)
+    public boolean dynamicCrosshairEnabled = true;
+
+    // Terrain-dependent head bob (sand/snow/mud)
+    public boolean terrainBobEnabled = true;
+
+    // Lean procedural in turns
+    public boolean leanTurnEnabled = true;
+
     public boolean taczLoweringEnabled = true;
     public double taczLoweringSpeed = 2.0;
     public boolean taczRunSwayEnabled = true;
@@ -70,11 +105,8 @@ public class BodycamConfig {
     public double vignetteCenterGain = 1.15;
     // v1.4.3 — bodycam edge blur: the frame falls out of focus toward the vignette
     public double vignetteBlur = 0.6;
-    public double chromaticAberration = 0.003;
     public double lensDirtIntensity = 1.0;
     public double lensDirtVeiling = 0.02;
-    public double grainStrength = 0.05;
-    public double grainCellSize = 2.0;
     public boolean autoQuality = true;
 
     // roadmap 06 — Auto Exposure: asymmetric luminance adaptation (temporal state, no histogram)
@@ -115,10 +147,6 @@ public class BodycamConfig {
     // roadmap 14 — Critical Damage Camera: low-HP instability (grain, flicker, tilt)
     public boolean criticalCamEnabled = true;
     public double criticalStrength = 1.0;
-    // roadmap 02 — Angular Motion Blur: screen-space smear driven by camera angular velocity
-    public boolean motionBlurEnabled = true;
-    public double motionBlurStrength = 0.6;
-
     // v1.5 — in-game REC device overlay (bodycam HUD, see dev.bodycam.hud.RecOverlay)
     public boolean recOverlayEnabled = true;
     public boolean recOverlayTimestamp = true;
@@ -321,11 +349,8 @@ public class BodycamConfig {
         vignetteFloor = clamp(vignetteFloor, 0.0, 0.5);
         vignetteCenterGain = clamp(vignetteCenterGain, 1.0, 2.0);
         vignetteBlur = clamp(vignetteBlur, 0.0, 1.0);
-        chromaticAberration = clamp(chromaticAberration, 0.0, 0.01);
         lensDirtIntensity = clamp(lensDirtIntensity, 0.0, 5.0);
         lensDirtVeiling = clamp(lensDirtVeiling, 0.0, 0.3);
-        grainStrength = clamp(grainStrength, 0.0, 0.15);
-        grainCellSize = clamp(grainCellSize, 1.0, 5.0);
         autoExposureStrength = clamp(autoExposureStrength, 0.0, 1.0);
         autoExposureSpeedDark = clamp(autoExposureSpeedDark, 0.2, 10.0);
         autoExposureSpeedBright = clamp(autoExposureSpeedBright, 0.2, 10.0);
@@ -339,7 +364,6 @@ public class BodycamConfig {
         lensProfileStrength = clamp(lensProfileStrength, 0.0, 1.5);
         dustStrength = clamp(dustStrength, 0.0, 1.5);
         criticalStrength = clamp(criticalStrength, 0.0, 2.0);
-        motionBlurStrength = clamp(motionBlurStrength, 0.0, 1.5);
         waveHeight = clamp(waveHeight, 0.0, 0.5);
         waveSpeed = clamp(waveSpeed, 0.1, 5.0);
         waveFrequency = clamp(waveFrequency, 0.1, 2.0);
@@ -351,6 +375,14 @@ public class BodycamConfig {
         underwaterTintR = clamp(underwaterTintR, 0.0, 1.0);
         underwaterTintG = clamp(underwaterTintG, 0.0, 1.0);
         underwaterTintB = clamp(underwaterTintB, 0.0, 1.0);
+
+        // v2.0.0 new effects clamps
+        motionBlurStrength = clamp(motionBlurStrength, 0.0, 1.5);
+        chromaticAberration = clamp(chromaticAberration, 0.0, 0.01);
+        lensFlareStrength = clamp(lensFlareStrength, 0.0, 2.0);
+        grainStrength = clamp(grainStrength, 0.0, 0.15);
+        grainCellSize = clamp(grainCellSize, 1.0, 5.0);
+        vignetteBreathStrength = clamp(vignetteBreathStrength, 0.0, 1.0);
     }
 
     private double clamp(double v, double min, double max) {
