@@ -213,7 +213,7 @@ public class PostEffects {
         }
 
         u = postShader.getUniform("CAStrength");
-        if (u != null) u.set((float) (cfg.chromaticAberration * qs));
+        if (u != null) u.set((float) (BodycamEffects.getChromaticAberrationIntensity() * qs));
 
         u = postShader.getUniform("LensDirtIntensity");
         if (u != null) u.set((float) (cfg.lensDirtIntensity * qs));
@@ -224,6 +224,16 @@ public class PostEffects {
         if (u != null) u.set((float) (BodycamEffects.getGrainStrength() * qs));
         u = postShader.getUniform("GrainCellSize");
         if (u != null) u.set((float) cfg.grainCellSize);
+
+        // ===== v2.0.0 new effect uniforms =====
+        u = postShader.getUniform("LensFlareIntensity");
+        if (u != null) u.set((float) BodycamEffects.getLensFlareIntensity());
+        u = postShader.getUniform("FilmGrainSeed");
+        if (u != null) u.set((float) BodycamEffects.getFilmGrainSeed());
+        u = postShader.getUniform("VignetteBreath");
+        if (u != null) u.set((float) BodycamEffects.getVignetteBreathIntensity());
+        u = postShader.getUniform("TerrainBobMult");
+        if (u != null) u.set((float) BodycamEffects.getTerrainBobMultiplier());
 
         u = postShader.getUniform("Time");
         if (u != null) u.set(RenderSystem.getShaderGameTime());

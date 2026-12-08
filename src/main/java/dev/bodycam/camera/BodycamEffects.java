@@ -4,7 +4,10 @@ import dev.bodycam.config.BodycamConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.BowItem;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -86,7 +89,10 @@ public class BodycamEffects {
         state.footSide = -state.footSide;
         double sprintWeight = config.gaitTransitionEnabled && player.isSprinting()
                 ? 1.0 + config.gaitSprintWeight * speedNorm : 1.0;
-        state.stepSpring.impulse(-2.0 * speedNorm * speedNorm * config.bobbing * sprintWeight * gain);
+
+        // Warmup: first 5 footsteps ramp up from 0.5 to 1.0 for natural weight without harsh start
+        double stepWarmup = Math.min(1.0, 0.5 + 0.1 * footstepCount);
+        state.stepSpring.impulse(-2.0 * speedNorm * speedNorm * config.bobbing * sprintWeight * gain * stepWarmup);
     }
 
     private static double surfaceGainFor(BlockState blockState) {
@@ -128,6 +134,19 @@ public class BodycamEffects {
         updateDamage(player, dt);
         updateRoll(player, dt);
         updateEnvironment(player, dt);
+
+        // ===== v2.0.0 new effects =====
+        updateMotionBlur(player, dt);
+        updateChromaticAberration(speedNorm, dt);
+        updateLensFlares(player, dt);
+        updateFilmGrain(dt);
+        updateVignette(dt);
+        updateDamageFlash(player, dt);
+        updateTerrainBob(player, dt);
+        updateLeanTurn(player, dt);
+        updateMantleShake(player, dt);
+        updateParkourTransition(player, dt);
+        updateCrosshair(player, dt);
     }
 
     // = roadmap 06 Auto Exposure + 13 Flash/Brightness Shock ===============
@@ -330,6 +349,18 @@ public class BodycamEffects {
     public static double getCriticalAmt() { return state.criticalAmt; }
     public static double getUnderwaterT() { return state.underwaterT; }
 
+    // ===== v2.0.0 new effect getters =====
+    public static double getMotionBlurVelocity() { return config.motionBlurEnabled ? state.motionBlurVelocity : 0.0; }
+    public static double getChromaticAberrationIntensity() { return config.chromaticAberrationEnabled ? state.chromaticAberrationIntensity : 0.0; }
+    public static double getLensFlareIntensity() { return config.lensFlareEnabled ? state.lensFlareIntensity : 0.0; }
+    public static double getFilmGrainSeed() { return config.filmGrainEnabled ? state.filmGrainSeed : 0.0; }
+    public static double getVignetteBreathIntensity() { return config.animatedVignetteEnabled ? state.vignetteBreathIntensity : 0.0; }
+    public static double getCrosshairSpread() { return config.dynamicCrosshairEnabled ? state.crosshairSpread : 0.0; }
+    public static double getTerrainBobMultiplier() { return config.terrainBobEnabled ? state.terrainBobMultiplier : 1.0; }
+    public static double getLeanTurnAmount() { return config.leanTurnEnabled ? state.leanTurnAmount : 0.0; }
+    public static double getMantleShakeIntensity() { return state.mantleShakeIntensity; }
+    public static double getParkourTransitionProgress() { return state.parkourTransitionProgress; }
+
     private static void updateStepSmoothing(LocalPlayer player, double dt) {
         boolean onGround = player.onGround();
         state.impactCd = Math.max(0.0, state.impactCd - dt);
@@ -365,7 +396,8 @@ public class BodycamEffects {
         state.fallDistance = player.fallDistance;
 
         double k = 220.0 * (1.0 + config.stepSmoothing);
-        double c = 30.0 * (1.0 + config.stepSmoothing * 0.5);
+        // Increased damping to prevent harsh descent rebound (zeta ~1.2-1.5)
+        double c = 45.0 * (1.0 + config.stepSmoothing * 0.7);
         double omega = Math.sqrt(k);
         state.stepSpring.step(dt, omega, c / (2.0 * omega), 0.0);
 
@@ -537,7 +569,8 @@ public class BodycamEffects {
         state.breathPitch = (shape - 0.35) * basePitch * state.breathGate * irregular;
         state.breathY = (shape - 0.35) * (0.03 + 0.02 * state.exhaustion) * state.breathGate * irregular;
 
-        if (cycled && state.breathGate > 0.25 && BreathSound.BREATH.isPresent()) {
+        if (cycled && state.breathGate > 0.25 && config.breathSoundEnabled
+                && BreathSound.BREATH.isPresent()) {
             float vol = (float) ((0.5 + 0.5 * state.exhaustion) * state.breathGate * 1.05);
             player.playSound(BreathSound.BREATH.get(), vol, (float) mult);
         }
@@ -657,6 +690,242 @@ public class BodycamEffects {
         state.damageShakeT = 0;
         state.damageAmp = 0;
         state.damageNoiseT = 0;
+
+        // v2.0.0 new effects reset
+        state.motionBlurVelocity = 0;
+        state.motionBlurLastPosX = 0;
+        state.motionBlurLastPosY = 0;
+        state.motionBlurLastPosZ = 0;
+        state.chromaticAberrationIntensity = 0;
+        state.chromaticAberrationTarget = 0;
+        state.lensFlareSunAlignment = 0;
+        state.lensFlareMoonAlignment = 0;
+        state.lensFlareIntensity = 0;
+        state.filmGrainTime = 0;
+        state.filmGrainSeed = Math.random();
+        state.vignetteBreathPhase = 0;
+        state.vignetteBreathIntensity = 0;
+        state.damageFlashIntensity = 0;
+        state.damageFlashTimer = 0;
+        state.terrainBobMultiplier = 1.0;
+        state.lastTerrainType = "default";
+        state.leanTurnAmount = 0;
+        state.leanTurnTarget = 0;
+        state.leanTurnVelocity = 0;
+        state.mantleShakeIntensity = 0;
+        state.mantleShakeTimer = 0;
+        state.parkourTransitionProgress = 0;
+        state.isInParkourTransition = false;
+        state.crosshairSpread = 0;
+        state.crosshairTargetSpread = 0;
+
         lastNanos = 0;
+    }
+
+    // ===== v2.0.0 new effects update methods =====
+
+    private static void updateMotionBlur(LocalPlayer player, double dt) {
+        if (!config.motionBlurEnabled) return;
+        if (!state.cameraUpdated) return; // vehicle suspended
+
+        // Calculate world-space velocity from position delta
+        double dx = player.getX() - state.motionBlurLastPosX;
+        double dy = player.getY() - state.motionBlurLastPosY;
+        double dz = player.getZ() - state.motionBlurLastPosZ;
+        double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        state.motionBlurLastPosX = player.getX();
+        state.motionBlurLastPosY = player.getY();
+        state.motionBlurLastPosZ = player.getZ();
+
+        // Convert to velocity (blocks per second)
+        double velocity = dist / Math.max(dt, 1e-4);
+        state.motionBlurVelocity = TemporalSmoother.expSmooth(state.motionBlurVelocity, velocity, 8.0, dt);
+    }
+
+    private static void updateChromaticAberration(double speedNorm, double dt) {
+        if (!config.chromaticAberrationEnabled) {
+            state.chromaticAberrationIntensity = TemporalSmoother.expSmooth(state.chromaticAberrationIntensity, 0.0, 5.0, dt);
+            return;
+        }
+        // Dynamic: sprint increases, damage increases
+        double target = config.chromaticAberration * (1.0 + speedNorm * 2.0);
+        if (state.damageFlashTimer > 0) target += 0.005; // damage flash boost
+        state.chromaticAberrationTarget = target;
+        state.chromaticAberrationIntensity = TemporalSmoother.expSmooth(state.chromaticAberrationIntensity, target, 6.0, dt);
+    }
+
+    private static void updateLensFlares(LocalPlayer player, double dt) {
+        if (!config.lensFlareEnabled) {
+            state.lensFlareIntensity = TemporalSmoother.expSmooth(state.lensFlareIntensity, 0.0, 4.0, dt);
+            return;
+        }
+        // Calculate sun/moon alignment with view direction
+        net.minecraft.world.level.Level level = player.level();
+        if (level == null) return;
+
+        double sunAngle = level.getSunAngle(1.0f);
+        double moonAngle = level.getMoonPhase();
+        float yaw = player.getYRot();
+        float pitch = player.getXRot();
+
+        // Convert view direction to spherical coords
+        double viewYaw = Math.toRadians(yaw);
+        double viewPitch = Math.toRadians(pitch);
+
+        // Sun position (simplified)
+        double sunYaw = sunAngle * 2.0 * Math.PI;
+        double sunPitch = -0.5; // sun elevation approximation
+
+        double sunAlign = Math.cos(viewYaw - sunYaw) * Math.cos(viewPitch - sunPitch);
+        double moonAlign = Math.cos(viewYaw - sunYaw - Math.PI) * Math.cos(viewPitch + 0.5);
+
+        state.lensFlareSunAlignment = TemporalSmoother.expSmooth(state.lensFlareSunAlignment, Math.max(0.0, sunAlign), 3.0, dt);
+        state.lensFlareMoonAlignment = TemporalSmoother.expSmooth(state.lensFlareMoonAlignment, Math.max(0.0, moonAlign), 3.0, dt);
+        state.lensFlareIntensity = (state.lensFlareSunAlignment * 1.0 + state.lensFlareMoonAlignment * 0.3) * config.lensFlareStrength;
+    }
+
+    private static void updateFilmGrain(double dt) {
+        if (!config.filmGrainEnabled) return;
+        state.filmGrainTime += dt;
+        // ISO varies with fovWideMult (wider FOV = higher "ISO" = more grain)
+        double isoFactor = (config.fovWideMult - 1.0) * 2.0 + 1.0;
+        // Seed changes per frame for true grain animation
+        state.filmGrainSeed = ((long)(state.filmGrainSeed * 1664525 + 1013904223)) & 0xFFFFFFFFL;
+    }
+
+    private static void updateVignette(double dt) {
+        if (!config.animatedVignetteEnabled) {
+            state.vignetteBreathIntensity = TemporalSmoother.expSmooth(state.vignetteBreathIntensity, 0.0, 2.0, dt);
+            return;
+        }
+        // Breathing cycle ~4 seconds
+        state.vignetteBreathPhase += dt * (Math.PI * 2.0 / 4.0);
+        if (state.vignetteBreathPhase >= Math.PI * 2.0) state.vignetteBreathPhase -= Math.PI * 2.0;
+        state.vignetteBreathIntensity = (Math.sin(state.vignetteBreathPhase) * 0.5 + 0.5) * config.vignetteBreathStrength;
+    }
+
+    private static void updateDamageFlash(LocalPlayer player, double dt) {
+        if (state.damageFlashTimer > 0) {
+            state.damageFlashTimer -= dt;
+            state.damageFlashIntensity = TemporalSmoother.expSmooth(state.damageFlashIntensity, 0.0, 10.0, dt);
+        }
+        // Check for recent damage (prevHealth tracked in reset/update)
+        if (state.prevHealth > 0 && player.getHealth() < state.prevHealth) {
+            state.damageFlashIntensity = 1.0;
+            state.damageFlashTimer = 0.5; // 500ms flash
+        }
+        state.prevHealth = player.getHealth();
+    }
+
+    private static void updateTerrainBob(LocalPlayer player, double dt) {
+        if (!config.terrainBobEnabled) {
+            state.terrainBobMultiplier = TemporalSmoother.expSmooth(state.terrainBobMultiplier, 1.0, 5.0, dt);
+            return;
+        }
+        // Detect terrain type from block below
+        net.minecraft.core.BlockPos pos = player.blockPosition().below();
+        net.minecraft.world.level.block.Block block = player.level().getBlockState(pos).getBlock();
+        String terrainType = "default";
+        double multiplier = 1.0;
+
+        // Simple biome/block detection
+        net.minecraft.tags.BlockTags tag = null;
+        if (block.builtInRegistryHolder().is(net.minecraft.tags.BlockTags.SAND)) { terrainType = "sand"; multiplier = 1.3; }
+        else if (block.builtInRegistryHolder().is(net.minecraft.tags.BlockTags.SNOW)) { terrainType = "snow"; multiplier = 0.7; }
+        else if (block.builtInRegistryHolder().is(net.minecraft.tags.BlockTags.DIRT)) { terrainType = "dirt"; multiplier = 1.1; }
+        else if (block.builtInRegistryHolder().is(net.minecraft.tags.BlockTags.SOUL_FIRE_BASE_BLOCKS)) { terrainType = "soul_sand"; multiplier = 1.5; }
+
+        if (!terrainType.equals(state.lastTerrainType)) {
+            state.lastTerrainType = terrainType;
+        }
+        state.terrainBobMultiplier = TemporalSmoother.expSmooth(state.terrainBobMultiplier, multiplier, 3.0, dt);
+    }
+
+    private static void updateLeanTurn(LocalPlayer player, double dt) {
+        if (!config.leanTurnEnabled) {
+            state.leanTurnAmount = TemporalSmoother.expSmooth(state.leanTurnAmount, 0.0, 8.0, dt);
+            return;
+        }
+        // Calculate yaw change rate (turn speed)
+        double yawDiff = Math.abs(Mth.wrapDegrees(player.getYRot() - state.lastYaw));
+        state.lastYaw = player.getYRot();
+
+        // Turn speed in degrees per second
+        double turnSpeed = yawDiff / Math.max(dt, 1e-4);
+        // Target lean proportional to turn speed, clamped
+        double target = Mth.clamp(turnSpeed * 0.02, -15.0, 15.0);
+        state.leanTurnTarget = target;
+
+        // Spring-damper for smooth lean
+        double stiffness = 20.0;
+        double damping = 2.0;
+        state.leanTurnVelocity += (state.leanTurnTarget - state.leanTurnAmount) * stiffness * dt - state.leanTurnVelocity * damping * dt;
+        state.leanTurnAmount += state.leanTurnVelocity * dt;
+    }
+
+    private static void updateMantleShake(LocalPlayer player, double dt) {
+        if (state.mantleShakeTimer > 0) {
+            state.mantleShakeTimer -= dt;
+            state.mantleShakeIntensity = TemporalSmoother.expSmooth(state.mantleShakeIntensity, 0.0, 15.0, dt);
+        }
+        // Detect mantle/vault: sudden Y velocity increase while moving forward
+        double vy = player.getDeltaMovement().y;
+        double vxz = Math.sqrt(player.getDeltaMovement().x * player.getDeltaMovement().x + player.getDeltaMovement().z * player.getDeltaMovement().z);
+        if (vy > 0.3 && vxz > 0.1 && player.onGround()) {
+            // Potential mantle start
+            state.mantleShakeIntensity = 1.0;
+            state.mantleShakeTimer = 0.3; // 300ms shake
+        }
+    }
+
+    private static void updateParkourTransition(LocalPlayer player, double dt) {
+        // Simple detection: sprinting + jumping + near wall
+        boolean nearWall = false;
+        if (player.level() != null) {
+            // Calculate forward direction from rotation
+            float yaw = player.getYRot();
+            float pitch = player.getXRot();
+            double yawRad = Math.toRadians(yaw);
+            double pitchRad = Math.toRadians(pitch);
+            double x = -Mth.sin((float)yawRad) * Mth.cos((float)pitchRad);
+            double z = Mth.cos((float)yawRad) * Mth.cos((float)pitchRad);
+            int dx = (int)Math.signum(x);
+            int dz = (int)Math.signum(z);
+            net.minecraft.core.BlockPos front = player.blockPosition().offset(dx, 0, dz);
+            nearWall = !player.level().getBlockState(front).isAir();
+        }
+        boolean wasInTransition = state.isInParkourTransition;
+        state.isInParkourTransition = player.isSprinting() && !player.onGround() && nearWall && player.getDeltaMovement().y > 0;
+
+        if (state.isInParkourTransition && !wasInTransition) {
+            state.parkourTransitionProgress = 0.0;
+        }
+        if (state.isInParkourTransition) {
+            state.parkourTransitionProgress = Math.min(1.0, state.parkourTransitionProgress + dt * 2.0);
+        } else if (wasInTransition) {
+            state.parkourTransitionProgress = Math.max(0.0, state.parkourTransitionProgress - dt * 3.0);
+        }
+    }
+
+    private static void updateCrosshair(LocalPlayer player, double dt) {
+        if (!config.dynamicCrosshairEnabled) {
+            state.crosshairSpread = TemporalSmoother.expSmooth(state.crosshairSpread, 0.0, 5.0, dt);
+            return;
+        }
+        // Spread based on movement, sprint, damage, ADS
+        double spread = 0.0;
+        double speed = Math.sqrt(player.getDeltaMovement().x * player.getDeltaMovement().x + player.getDeltaMovement().z * player.getDeltaMovement().z);
+        if (speed > 0.1) spread += speed * 2.0;
+        if (player.isSprinting()) spread += 4.0;
+        if (state.damageFlashTimer > 0) spread += 3.0;
+        // ADS reduces spread (check if using a bow)
+        if (player.isUsingItem()) {
+            net.minecraft.world.item.ItemStack useItem = player.getUseItem();
+            if (useItem.getItem() instanceof net.minecraft.world.item.BowItem) {
+                spread *= 0.3;
+            }
+        }
+        state.crosshairTargetSpread = Mth.clamp(spread, 0.0, 20.0);
+        state.crosshairSpread = TemporalSmoother.expSmooth(state.crosshairSpread, state.crosshairTargetSpread, 8.0, dt);
     }
 }

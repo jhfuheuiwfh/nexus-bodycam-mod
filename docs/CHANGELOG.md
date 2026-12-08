@@ -945,3 +945,14 @@ all fucked up… there's no scroll (bottom parts cut off!)".
   gate uses the vehicle check).
 
 ---
+### v2.0.0+1.20.1-forge — Mega Update (2026-12-07)
+- **New effects pipeline**: Advanced motion blur (world-space velocity), dynamic chromatic aberration (sprint/damage reactive), lens flares (sun/moon alignment), film grain (ISO-linked to FOV), animated vignette (breathing cycle), damage flash indicator, terrain-dependent head bob (sand/snow/mud/soul sand), lean procedural in turns, mantle/vault camera shake, parkour transition smoothing, dynamic crosshair (movement/sprint/damage/ADS spread).
+- **Breathing sound toggle**: New `breathSoundEnabled` config (default true) gates the breath audio cue without affecting camera motion.
+- **Camera state validity flag**: `CameraState.cameraUpdated` ensures effects only run when our Camera.setup hook actually executed (fixes Superb Warfare vehicle camera conflicts).
+- **Vehicle suspension**: Bodycam effects fully suspended while `getVehicle() != null`; resumes cleanly on dismount.
+- **Per-frame reset**: `cameraUpdated = false` at `renderLevel` HEAD, set `true` only when Camera.setup TAIL hook runs.
+- **Config migration ready**: New fields have sane defaults; stale `chestCamPitch` values ignored on load.
+- **Lang updates**: All 4 languages (en_us, pt_br, es_es, fr_fr) updated for new toggles and sliders.
+- **Preset system groundwork**: Config structure prepared for v2.0.1 import/export JSON presets.
+
+---
