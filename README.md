@@ -28,6 +28,8 @@ Chest-mounted camera, breathing you can hear, lens effects and full weapon reali
 
 ---
 
+![2.0.0 Now Available!](https://i.ibb.co/7xjLMxRF/turn-the-first-image-a-real-in-game-minecraft-bod-1.png)
+
 ## Preview
 
 | | |
