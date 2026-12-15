@@ -36,6 +36,8 @@
         { "name": "PostFXEnabled", "type": "float", "count": 1, "values": [ 1.0 ] },
         { "name": "WaterRefraction", "type": "float", "count": 1, "values": [ 0.05 ] },
         { "name": "Underwater", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "UnderwaterFog", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "UnderwaterTint", "type": "float", "count": 3, "values": [ 0.1, 0.4, 0.6 ] },
         { "name": "Exposure", "type": "float", "count": 1, "values": [ 1.0 ] },
         { "name": "LensDrops", "type": "float", "count": 1, "values": [ 0.0 ] },
         { "name": "LensCond", "type": "float", "count": 1, "values": [ 0.0 ] },

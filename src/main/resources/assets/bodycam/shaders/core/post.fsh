@@ -23,6 +23,8 @@ uniform vec2 ScreenSize;
 uniform float PostFXEnabled;
 uniform float WaterRefraction;
 uniform float Underwater;
+uniform float UnderwaterFog;
+uniform vec3 UnderwaterTint;
 uniform float Exposure;
 uniform float LensDrops;
 uniform float LensCond;
@@ -198,6 +200,13 @@ void main() {
         // roadmap 11 — underwater lens: gradual cold cast as the blend rises
         if (Underwater > 0.001) {
             color.rgb = mix(color.rgb, color.rgb * vec3(0.78, 0.92, 1.05), Underwater * 0.6);
+            if (UnderwaterFog > 0.001) {
+                // screen-space distance proxy: haze thickens toward the edges
+                vec2 fc = (uv - 0.5) * vec2(ScreenSize.x / max(ScreenSize.y, 1.0), 1.0);
+                float fogR = length(fc);
+                float fog = clamp(UnderwaterFog * (0.35 + 0.65 * smoothstep(0.05, 0.85, fogR)), 0.0, 0.85);
+                color.rgb = mix(color.rgb, UnderwaterTint, fog);
+            }
         }
 
         // roadmap 09 — lens contamination (drops / condensation / smudge)

@@ -894,3 +894,25 @@ all fucked up… there's no scroll (bottom parts cut off!)".
 - **Preset system groundwork**: Config structure prepared for v2.0.1 import/export JSON presets.
 
 ---
+### v2.0.1+1.20.1 - Water VFX fix (2026-12-15)
+- **World-space water VFX now actually render**: `WaterEffects.render()` was drawing
+  raw world coordinates without applying the camera-relative view matrix, with no
+  shader bound and depth test disabled. It now binds the `position_color` core shader
+  (`GameRenderer.getPositionColorProgram`), sets shader color to white, captures
+  `viewRotation * translate(-cameraPos)` after `matrices.push()`/`translate(-camPos)`,
+  emits every surface/caustics vertex through `buffer.vertex(mat, x, y, z)`, keeps
+  depth test ON (terrain occludes water) with `depthMask(false)` and standard alpha
+  blending. Geometry (wave surface, foam crests, caustics grid, radii) unchanged.
+- **No-op underwater fog removed from the world hook**: `renderUnderwaterFog()` only
+  mutated fog start/end/shape without enabling anything or restoring state; it is gone.
+  Underwater haze is now real: `post.fsh`/`post.json`/`PostEffects` gained
+  `UnderwaterFog` (driven by `underwaterFogEnabled` + `underwaterFogDensity`, radial
+  distance proxy) and `UnderwaterTint` (from `underwaterTintR/G/B`), mixed over the
+  frame while the `Underwater` envelope is active.
+- **Refraction survives auto-quality degradation**: `WaterRefraction` is now scaled by
+  `qs` (`waterRefraction * underwaterT * qs`) instead of being zeroed when the FPS EMA
+  drops below 40 (`qs = 0.5`), so the underwater ripple no longer blinks off during
+  degraded-quality cycles.
+- **Version bump**: `2.0.0+1.20.1` -> `2.0.1+1.20.1`.
+
+---
