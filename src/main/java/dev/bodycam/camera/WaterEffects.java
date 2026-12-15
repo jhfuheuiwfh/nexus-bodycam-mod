@@ -11,8 +11,10 @@ import dev.bodycam.BodycamClient;
 import dev.bodycam.config.BodycamConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
 
 public class WaterEffects {
     private static final CameraState state = CameraState.INSTANCE;
@@ -57,17 +59,24 @@ public class WaterEffects {
         boolean inWater = mc.player.isUnderWater() || mc.player.isInWater();
         if (!inWater) return;
 
+        // Water VFX are world-space geometry: emit vertices through the world
+        // view matrix (camera rotation * translate(-camera)) and the position_color
+        // core shader. Terrain/entities are already in the depth buffer, so depth
+        // test stays ON (blocks occlude the water) while depth writes stay OFF
+        // (transparent pass drawn after entities).
         RenderSystem.enableBlend();
         RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-        RenderSystem.disableDepthTest();
+        RenderSystem.enableDepthTest();
         RenderSystem.depthMask(false);
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
 
         matrices.pushPose();
         matrices.translate(-camPos.x, -camPos.y, -camPos.z);
+        Matrix4f mat = matrices.last().pose();
 
-        renderUnderwaterFog(matrices, cfg);
-        renderCaustics(matrices, cfg, camPos);
-        renderWaterSurface(matrices, cfg, camPos);
+        renderCaustics(mat, cfg, camPos);
+        renderWaterSurface(mat, cfg, camPos);
 
         matrices.popPose();
 
@@ -76,18 +85,7 @@ public class WaterEffects {
         RenderSystem.disableBlend();
     }
 
-    private static void renderUnderwaterFog(PoseStack matrices, BodycamConfig cfg) {
-        if (!cfg.underwaterFogEnabled) return;
-
-        float fogStart = 0.0f;
-        float fogEnd = (float) (10.0 * cfg.underwaterFogDensity * 10.0);
-
-        RenderSystem.setShaderFogStart(fogStart);
-        RenderSystem.setShaderFogEnd(fogEnd);
-        RenderSystem.setShaderFogShape(RenderSystem.getShaderFogShape());
-    }
-
-    private static void renderCaustics(PoseStack matrices, BodycamConfig cfg, Vec3 camPos) {
+    private static void renderCaustics(Matrix4f mat, BodycamConfig cfg, Vec3 camPos) {
         if (cfg.causticsStrength <= 0.01) return;
 
         double time = waveTime;
@@ -105,8 +103,8 @@ public class WaterEffects {
 
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dz = -radius; dz <= radius; dz++) {
-                double worldX = px + dx;
-                double worldZ = pz + dz;
+                float worldX = px + dx;
+                float worldZ = pz + dz;
 
                 double wave1 = Math.sin(worldX * 0.5 + time * 2.0) * Math.cos(worldZ * 0.5 + time * 1.5);
                 double wave2 = Math.sin(worldX * 0.3 - time * 1.2) * Math.cos(worldZ * 0.7 + time * 0.8);
@@ -119,10 +117,10 @@ public class WaterEffects {
                     float b = 1.0f;
 
                     float y = py + 0.1f;
-                    buffer.vertex(worldX, y, worldZ).color(r, g, b, alpha).endVertex();
-                    buffer.vertex(worldX + 1, y, worldZ).color(r, g, b, alpha).endVertex();
-                    buffer.vertex(worldX + 1, y, worldZ + 1).color(r, g, b, alpha).endVertex();
-                    buffer.vertex(worldX, y, worldZ + 1).color(r, g, b, alpha).endVertex();
+                    buffer.vertex(mat, worldX, y, worldZ).color(r, g, b, alpha).endVertex();
+                    buffer.vertex(mat, worldX + 1f, y, worldZ).color(r, g, b, alpha).endVertex();
+                    buffer.vertex(mat, worldX + 1f, y, worldZ + 1f).color(r, g, b, alpha).endVertex();
+                    buffer.vertex(mat, worldX, y, worldZ + 1f).color(r, g, b, alpha).endVertex();
                 }
             }
         }
@@ -130,7 +128,7 @@ public class WaterEffects {
         tesselator.end();
     }
 
-    private static void renderWaterSurface(PoseStack matrices, BodycamConfig cfg, Vec3 camPos) {
+    private static void renderWaterSurface(Matrix4f mat, BodycamConfig cfg, Vec3 camPos) {
         if (cfg.waterOpacity <= 0.01) return;
 
         double time = waveTime;
@@ -155,8 +153,8 @@ public class WaterEffects {
 
         for (int dx = -radius; dx < radius; dx++) {
             for (int dz = -radius; dz < radius; dz++) {
-                double worldX = px + dx;
-                double worldZ = pz + dz;
+                float worldX = px + dx;
+                float worldZ = pz + dz;
 
                 double wave = Math.sin(worldX * freq + time) * Math.cos(worldZ * freq + time * 0.7) * height;
                 float y = (float) (py + 0.5 + wave);
@@ -177,10 +175,10 @@ public class WaterEffects {
                     fa = Math.min(1.0f, fa + foam * 0.35f);
                 }
 
-                buffer.vertex(worldX, y, worldZ).color(fr, fg, fb, fa).endVertex();
-                buffer.vertex(worldX + 1, y, worldZ).color(fr, fg, fb, fa).endVertex();
-                buffer.vertex(worldX + 1, y, worldZ + 1).color(fr, fg, fb, fa).endVertex();
-                buffer.vertex(worldX, y, worldZ + 1).color(fr, fg, fb, fa).endVertex();
+                buffer.vertex(mat, worldX, y, worldZ).color(fr, fg, fb, fa).endVertex();
+                buffer.vertex(mat, worldX + 1f, y, worldZ).color(fr, fg, fb, fa).endVertex();
+                buffer.vertex(mat, worldX + 1f, y, worldZ + 1f).color(fr, fg, fb, fa).endVertex();
+                buffer.vertex(mat, worldX, y, worldZ + 1f).color(fr, fg, fb, fa).endVertex();
             }
         }
 

@@ -245,9 +245,14 @@ public class PostEffects {
         if (u != null) u.set((float) cfg.fovWideMult);
 
         u = postShader.getUniform("WaterRefraction");
-        if (u != null) u.set(qs >= 1.0 ? (float) (cfg.waterRefraction * BodycamEffects.getUnderwaterT()) : 0f);
+        if (u != null) u.set((float) (cfg.waterRefraction * BodycamEffects.getUnderwaterT() * qs));
         u = postShader.getUniform("Underwater");
         if (u != null) u.set((float) BodycamEffects.getUnderwaterT());
+        u = postShader.getUniform("UnderwaterFog");
+        if (u != null) u.set(cfg.underwaterFogEnabled
+                ? (float) (Math.min(cfg.underwaterFogDensity * 2.5, 0.75) * BodycamEffects.getUnderwaterT()) : 0f);
+        u = postShader.getUniform("UnderwaterTint");
+        if (u != null) u.set((float) cfg.underwaterTintR, (float) cfg.underwaterTintG, (float) cfg.underwaterTintB);
 
         u = postShader.getUniform("Exposure");
         if (u != null) u.set((float) BodycamEffects.getExposure());
